@@ -2,6 +2,12 @@
 Changelog
 =========
 
+9.1.0 (TBD)
+-----------
+
+* Added support for Python 3.14.
+* Added support for Django 6.0 (tested on Python 3.12, 3.13, 3.14).
+
 9.0.0 (2025-07-22)
 ------------------
 
