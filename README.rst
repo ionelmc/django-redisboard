@@ -141,7 +141,44 @@ Setting name                            Description
 ``REDISBOARD_SCAN_COUNT``               Count used for the various scan commands. Affects pagination for key list and key details.
                                         Default: ``1000``.
 ``REDISBOARD_STRING_PAGINATION``        Count used just for paginating string values. Default: ``10000``
+``REDISBOARD_PASSWORD_ENCODER``         Dotted path to the encoder used to encode the ``password`` field on
+                                        ``RedisServer`` at rest. Unset by default (passwords are stored as-is,
+                                        preserving historical behaviour). Set to ``'redisboard.encoders.FernetEncoder'``
+                                        to store AES-encrypted passwords with a key derived from ``SECRET_KEY``.
+                                        See the *Password storage* section below.
 ======================================= ====
+
+Password storage
+================
+
+By default no encoder is configured — ``RedisServer.password`` is stored as plaintext, exactly
+as before. To opt in to at-rest encryption, install the ``crypto`` extra and set the encoder::
+
+    pip install 'django-redisboard[crypto]'
+
+.. sourcecode:: python
+
+    REDISBOARD_PASSWORD_ENCODER = 'redisboard.encoders.FernetEncoder'
+
+Once enabled, new saves store the encoded value tagged with the encoder prefix (e.g.
+``fernet$...``). Decoding on read is always active: any stored value that does not carry a
+known prefix is treated as legacy plaintext and returned as-is, so enabling the setting never
+invalidates existing rows. They keep working and get rewritten on their next save.
+
+To migrate every row through the currently configured encoder in one shot, run::
+
+    manage.py redisboard_reencode_passwords
+    manage.py redisboard_reencode_passwords --dry-run  # preview only
+
+The command errors out if no encoder is configured. A ``PlaintextEncoder`` is also shipped (it
+wraps values in ``plaintext$...`` without encrypting) — useful when you want the prefix scheme
+for traceability without adding a crypto dependency.
+
+Security caveat: Fernet encryption here protects against a read-only database leak. An
+attacker who can read ``SECRET_KEY`` can still decrypt. Do not rely on this as a defence
+against application-level compromise — for that, keep the secret out of the database entirely
+(inject it via environment variables or a secrets manager instead of saving it on
+``RedisServer``).
 
 Screenshots
 ===========

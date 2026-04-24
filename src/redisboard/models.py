@@ -14,6 +14,8 @@ from django.utils.module_loading import import_string
 from django.utils.translation import gettext_lazy as _
 
 from .connection import ClosableStrictRedis
+from .encoders import decode_password
+from .encoders import encode_password
 from .structs import datetime_fromtimestamp_usec
 from .structs import timedelta_fromseconds
 from .utils import cached_property
@@ -150,15 +152,23 @@ class RedisServer(models.Model):
     )
     password = models.CharField(
         verbose_name=_('Password'),
-        max_length=250,
+        max_length=500,
         null=True,
         blank=True,
         help_text=_('You can also specify the password here (the field is masked).'),
     )
 
+    @property
+    def decoded_password(self):
+        return decode_password(self.password)
+
     @cached_property
     def connection(self) -> redis.StrictRedis:
-        return ClosableStrictRedis(self.url, self.password)
+        return ClosableStrictRedis(self.url, self.decoded_password)
+
+    def save(self, *args, **kwargs):
+        self.password = encode_password(self.password)
+        return super().save(*args, **kwargs)
 
     @cached_property
     def display(self) -> 'BaseDisplay':

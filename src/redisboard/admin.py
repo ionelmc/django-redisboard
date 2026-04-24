@@ -6,6 +6,7 @@ from urllib.parse import quote
 from urllib.parse import unquote_to_bytes
 
 import redis
+from django import forms
 from django.contrib import admin
 from django.http import HttpResponseForbidden
 from django.shortcuts import get_object_or_404
@@ -35,7 +36,27 @@ def cleanup_connection(_, server: RedisServer):
         connection.close()
 
 
+class RedisServerForm(forms.ModelForm):
+    class Meta:
+        model = RedisServer
+        fields = '__all__'
+        widgets = {
+            'password': forms.PasswordInput(render_value=False),
+        }
+        help_texts = {
+            'password': _('Leave blank to keep the current password when editing. The field is masked.'),
+        }
+
+    def clean_password(self):
+        value = self.cleaned_data.get('password')
+        if not value and self.instance.pk:
+            return self.instance.password
+        return value
+
+
 class RedisServerAdmin(admin.ModelAdmin):
+    form = RedisServerForm
+
     class Media:
         css = {'all': ('redisboard/admin.css',)}
 
