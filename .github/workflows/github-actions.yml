@@ -97,6 +97,21 @@ jobs:
             python_arch: 'x64'
             tox_env: 'pypy311-dj52'
             os: 'ubuntu-latest'
+          - name: 'py312-dj60 (ubuntu)'
+            python: '3.12'
+            python_arch: 'x64'
+            tox_env: 'py312-dj60'
+            os: 'ubuntu-latest'
+          - name: 'py313-dj60 (ubuntu)'
+            python: '3.13'
+            python_arch: 'x64'
+            tox_env: 'py313-dj60'
+            os: 'ubuntu-latest'
+          - name: 'py314-dj60 (ubuntu)'
+            python: '3.14'
+            python_arch: 'x64'
+            tox_env: 'py314-dj60'
+            os: 'ubuntu-latest'
     steps:
     - uses: actions/checkout@v4
       with:
