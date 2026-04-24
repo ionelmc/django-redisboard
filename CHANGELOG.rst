@@ -2,6 +2,23 @@
 Changelog
 =========
 
+Unreleased
+----------
+
+* Added pluggable at-rest encoding for the ``password`` field on ``RedisServer``.
+  Off by default: without ``REDISBOARD_PASSWORD_ENCODER`` configured, stored
+  values are untouched (historical behaviour). Set the setting to
+  ``'redisboard.encoders.FernetEncoder'`` to store AES-encrypted passwords
+  (key derived from ``SECRET_KEY``); install the ``crypto`` extra
+  (``pip install 'django-redisboard[crypto]'``) to enable Fernet. Stored
+  values are tagged with the encoder prefix, so switching encoders never
+  invalidates existing rows. A ``redisboard_reencode_passwords`` management
+  command is provided to migrate rows in-place. Closes `#9
+  <https://github.com/ionelmc/django-redisboard/issues/9>`_.
+* Widened ``RedisServer.password`` to ``max_length=500`` to fit Fernet tokens.
+* Switched the admin password field to a masked input. Leave it blank when
+  editing to keep the existing value.
+
 9.0.0 (2025-07-22)
 ------------------
 

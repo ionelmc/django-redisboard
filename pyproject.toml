@@ -57,6 +57,9 @@ dependencies = [
 
 [project.optional-dependencies]
 # rst = ["docutils>=0.11"]
+crypto = [
+    "cryptography>=40",
+]
 
 [project.scripts]
 redisboard = "redisboard.cli:main"
@@ -75,6 +78,7 @@ target-version = "py39"
 
 [tool.ruff.lint.per-file-ignores]
 "ci/*" = ["S"]
+"tests/*" = ["S105", "S106"]
 
 [tool.ruff.lint]
 ignore = [
